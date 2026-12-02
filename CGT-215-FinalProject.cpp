@@ -109,7 +109,7 @@ void Logic()
     tailY[0] = y; //have tailY follow Y
     for (int i = 1; i < nTail; i++)
     {
-        prev2X = tailX[i]; //remembering previous position
+        prev2X = tailX[i]; //remembering previous positions for tails
         prev2Y = tailY[i];
         tailX[i] = prevX;
         tailY[i] = prevY;
