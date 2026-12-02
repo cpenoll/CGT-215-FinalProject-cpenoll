@@ -2,7 +2,7 @@
 //
 
 #include <iostream>
-#include <Windows.h> 
+#include <Windows.h> //added for sleep command to control snake speed
 #include <conio.h> //adding console input output library for getting characters from console window (in input function)
 using namespace std;
 bool gameOver;
@@ -10,8 +10,11 @@ bool gameOver;
 const int width = 20;
 const int height = 20;
 int x, y, fruitX, fruitY, score; //x and y int defining the snake head
+int tailX[100], tailY[100];
+int nTail; //specifies length of tail
 enum eDirection { STOP = 0, LEFT, RIGHT, UP, DOWN};
 eDirection dir; //variable that holds direction of snake
+
 void Setup()
 {
     gameOver = false;
@@ -40,7 +43,21 @@ void Draw()
             else if (i == fruitY && j == fruitX) //printing fruit (for now as 'F')
                 cout << "F";
             else
-                cout << " "; //printing blank space within map walls
+            {
+                bool print = false; //tracks where tail segment is printed with head
+                for (int k = 0; k < nTail; k++) //for loop printing snake tail as fruit is eaten
+                {
+                    if (tailX[k] == j && tailY[k] == i)
+                    {
+                        cout << "o";
+                        print = true;
+                    }  
+                }
+                if (!print)
+                    cout << " "; //printing blank space within map walls
+           
+            }
+
 
             if (j == width - 1)
                 cout << "#";
@@ -79,6 +96,20 @@ void Input()
 }
 void Logic()
 {
+    int prevX = tailX[0];
+    int prevY = tailY[0];
+    int prev2X, prev2Y;
+    tailX[0] = x; //have tailX follow X (this is allowing the tail to follow the head is the snake moves around the map)
+    tailY[0] = y; //have tailY follow Y
+    for (int i = 1; i < nTail; i++)
+    {
+        prev2X = tailX[i]; //remembering previous position
+        prev2Y = tailY[i];
+        tailX[i] = prevX;
+        tailY[i] = prevY;
+        prevX = prev2X;
+        prevY = prev2Y;
+    }
     switch (dir)
     {
     case UP:
@@ -96,13 +127,24 @@ void Logic()
     default:
         break;
     }
-    if (x > width || x < 0 || y > height || y < 0) //game terminates if snake hits wall 
-        gameOver = true;
+
+    //if (x > width || x < 0 || y > height || y < 0) //**code for game terminating if snake hits wall 
+        //gameOver = true;
+
+    if (x >= width) x = 0; else if (x < 0) x = width - 1;
+    if (y >= height) y = 0; else if (y < 0) y = height - 1;
+    
+    //game will terminate when snake hits its tail
+    for (int i = 0; i < nTail; i++)
+        if (tailX[i] == x && tailY[i] == y)
+            gameOver = true;
+
     if (x == fruitX && y == fruitY)
     {
-        score += 10;
+        score += 10; //adding points for score when snake goes over fruit location ("eating" the fruit)
         fruitX = rand() % width;
         fruitY = rand() % height;
+        nTail++; //increase tail by 1 if fruit is eaten
     }
 }
 int main()
