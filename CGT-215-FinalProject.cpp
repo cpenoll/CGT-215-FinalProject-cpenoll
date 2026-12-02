@@ -27,7 +27,13 @@ void Setup()
 }
 void Draw()
 {
-    system("cls"); //clear screen window
+    //storing cursor position & moving cursor to screen beginning to redraw over previous drawing
+    //added to prevent flickering of walls caused by window screen being cleared
+    COORD coord = { 0, 0 };
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+
+    //system("cls"); //clear screen window (removed to test non-flickering walls)
+
     for (int i = 0; i < width+2; i++) //adding +2 to width so that the map walls connect fully without gaps at the end
         cout << "#"; //top wall
     cout << endl;
@@ -159,12 +165,12 @@ int main()
         //editing speed of snake so that there is more control (edited based on directional speed)
         if (dir == LEFT || dir == RIGHT)
         {
-            Sleep(5);
+            Sleep(15);
         }
         Sleep(20);
         if (dir == UP || dir == DOWN)
         {
-            Sleep(60);
+            Sleep(70);
         }
     }
     return 0;
