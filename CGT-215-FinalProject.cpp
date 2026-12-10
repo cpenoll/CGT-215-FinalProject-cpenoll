@@ -191,12 +191,11 @@ void Logic()
 }
 int main()
 {
-    srand(static_cast<unsigned int>(time(0)));
+    srand(static_cast<unsigned int>(time(0))); //making fruit spawn at different spots on playfield
     RenderWindow window(VideoMode(windowWidth, windowHeight), "Retro Snake - Final");
-    window.setFramerateLimit(60);
     Setup(); //setup function stating that while it's NOT game over, run draw, input, and logic
 
-    Clock clock;
+    Clock clock; //clock timer for controlling snake speed movement
     float timer = 0;
     float delay = 0.15f; //snake speed
 
