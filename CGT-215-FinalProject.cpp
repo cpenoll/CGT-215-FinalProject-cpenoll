@@ -2,13 +2,21 @@
 //
 
 #include <iostream>
-#include <Windows.h> //added for sleep command to control snake speed
-#include <conio.h> //adding console input output library for getting characters from console window (in input function)
+#include <SFML/Graphics.hpp> //sfml library for window display, design, speed (clock), etc
 using namespace std;
-bool gameOver;
+using namespace sf;
+bool gameOver; //when player loses or exits, game stops
+
 //creating dimensions of map (20x20)
 const int width = 20;
 const int height = 20;
+//creating full window dimensions
+const int cell = 25;
+const int windowWidth = 800;
+const int windowHeight = 600;
+//creating playfield inside the window
+const int offsetX = 150; 
+const int offsetY = 70;
 int x, y, fruitX, fruitY, score; //x and y int defining the snake head
 int tailX[100], tailY[100];
 int nTail; //specifies length of tail
@@ -24,82 +32,107 @@ void Setup()
     fruitX = rand() % width;
     fruitY = rand() % height;
     score = 0;
+    nTail = 0;
 }
-void Draw()
+void Draw(RenderWindow& window) //specifying RenderWindow& window to pass into draw function
 {
-    //storing cursor position & moving cursor to screen beginning to redraw over previous drawing
-    //added to prevent flickering of walls caused by window screen being cleared
-    COORD coord = { 0, 0 };
-    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+    window.clear(Color(154, 197, 2)); //creating lime background around playfield
 
-    //system("cls"); //clear screen window (removed to test non-flickering walls)
+    //creating title
+    Font font;
+    font.loadFromFile("RetroBlockRegular-Zpg8Z.ttf");
+    Text title;
+    title.setFont(font);
+    title.setString("Final Project: Retro Snake");
+    title.setFillColor(Color::Black);
+    title.setCharacterSize(30);
+    title.setPosition(260, 15);
+    window.draw(title);
 
-    for (int i = 0; i < width+2; i++) //adding +2 to width so that the map walls connect fully without gaps at the end
-        cout << "#"; //top wall
-    cout << endl;
+    RectangleShape playfield(Vector2f(width * cell, height * cell)); //creating the actual playfield (500x500)
+    playfield.setPosition(offsetX, offsetY);
+    playfield.setFillColor(Color(13, 12, 8)); //darker green playfield
+    window.draw(playfield);
 
-    for (int i = 0; i < height; i++) //printing map first row
+    //creating border for the playfield
+    RectangleShape border(Vector2f(width * cell, height * cell));
+
+    border.setPosition(offsetX, offsetY);
+    border.setFillColor(Color::Transparent);
+    border.setOutlineThickness(4);
+    border.setOutlineColor(Color(30, 50, 30));
+    window.draw(border);
+
+    //creating snake head
+    RectangleShape snake(Vector2f(cell - 2, cell -2)); //using rectangle for the snake shape. subtracting 2 to make head shape slightly smaller than cell
+    snake.setFillColor(Color(33, 61, 2));
+    snake.setPosition(offsetX + x * cell + 1, offsetY + y * cell + 1); //setting snake head position in window relative to playfield
+    window.draw(snake);
+
+    //creating snake tail
+    for (int i = 0; i < nTail; i++) //for loop since multiple tail segments get added as snake eats fruit dot
     {
-        for (int j = 0; j < width; j++)
-        {
-            if (j == 0) //checking
-                cout << "#"; //printing wall
-            if (i == y && j == x) //printing snake head as 'O' (For now)
-                cout << "O";
-            else if (i == fruitY && j == fruitX) //printing fruit (for now as 'F')
-                cout << "F";
-            else
-            {
-                bool print = false; //tracks where tail segment is printed with head
-                for (int k = 0; k < nTail; k++) //for loop printing snake tail as fruit is eaten
-                {
-                    if (tailX[k] == j && tailY[k] == i)
-                    {
-                        cout << "o";
-                        print = true;
-                    }  
-                }
-                if (!print)
-                    cout << " "; //printing blank space within map walls
-           
-            }
-
-
-            if (j == width - 1)
-                cout << "#";
-        }
-        cout << endl; 
+        RectangleShape tail(Vector2f(cell - 2, cell - 2));
+        tail.setFillColor(Color(56, 108, 0));
+        tail.setPosition(offsetX + tailX[i] * cell + 1, offsetY + tailY[i] * cell + 1); //setting where each tail segment appears in connection with snake head
+        window.draw(tail);
     }
 
-    for (int i = 0; i < width+2; i++)
-        cout << "#"; 
-    cout << endl;
-    cout << "Score:" << score << endl;
+    //creating fruit
+    CircleShape fruit(cell / 2 - 2); //using circle for the fruit shape
+    fruit.setFillColor(Color::Red);
+    fruit.setPosition(offsetX + fruitX * cell + 2, offsetY + fruitY * cell + 2);
+    window.draw(fruit);
+
+    //score update
+    window.setTitle("Score: " + to_string(score));
+    window.display();
 }
-void Input()
+
+void Input(RenderWindow& window)
 {
-    if (_kbhit()) //keyboard key pressed
+    Event event;
+
+    while (window.pollEvent(event))
     {
-        switch (_getch()) //handling controls (wasd directions)
+        if (event.type == Event::Closed)
+            window.close();
+
+        if (event.type == Event::KeyPressed) //handling controls (wasd directions)
         {
-            case 'w':
-                dir = UP;
+            switch (event.key.code)
+            {
+            case Keyboard::W:
+                if (dir != DOWN)
+                    dir = UP;
                 break;
-            case 'a':
-                dir = LEFT;
+
+            case Keyboard::A:
+                if (dir != RIGHT)
+                    dir = LEFT;
                 break;
-            case 's':
-                dir = DOWN;
+
+            case Keyboard::S:
+                if (dir != UP)
+                    dir = DOWN;
                 break;
-            case 'd':
-                dir = RIGHT;
+
+            case Keyboard::D:
+                if (dir != LEFT)
+                    dir = RIGHT;
                 break;
-            case 'x': //x hit terminates game
+
+            case Keyboard::X:
                 gameOver = true;
                 break;
+
+            default:
+                break;
+            }
         }
     }
 }
+
 void Logic()
 {
     int prevX = tailX[0];
@@ -141,10 +174,13 @@ void Logic()
     if (y >= height) y = 0; else if (y < 0) y = height - 1;
     
     //game will terminate when snake hits its tail
-    for (int i = 0; i < nTail; i++)
+    for (int i = 0; i < nTail; i++) 
+    {
         if (tailX[i] == x && tailY[i] == y)
             gameOver = true;
+    }
 
+    //eating the fruit
     if (x == fruitX && y == fruitY)
     {
         score += 10; //adding points for score when snake goes over fruit location ("eating" the fruit)
@@ -155,23 +191,28 @@ void Logic()
 }
 int main()
 {
+    srand(static_cast<unsigned int>(time(0)));
+    RenderWindow window(VideoMode(windowWidth, windowHeight), "Retro Snake - Final");
+    window.setFramerateLimit(60);
     Setup(); //setup function stating that while it's NOT game over, run draw, input, and logic
-    while (!gameOver)
-    {
-        Draw();
-        Input();
-        Logic();
 
-        //editing speed of snake so that there is more control (edited based on directional speed)
-        if (dir == LEFT || dir == RIGHT)
+    Clock clock;
+    float timer = 0;
+    float delay = 0.15f; //snake speed
+
+    while (window.isOpen() && !gameOver)
+    {
+        Input(window);
+        float time = clock.restart().asSeconds();
+        timer += time;
+
+        if (timer >= delay)
         {
-            Sleep(15);
+            Logic();
+            timer = 0;
         }
-        Sleep(20);
-        if (dir == UP || dir == DOWN)
-        {
-            Sleep(70);
-        }
+
+        Draw(window);
     }
     return 0;
 }
