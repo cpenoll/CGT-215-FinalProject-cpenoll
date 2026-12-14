@@ -3,10 +3,15 @@
 
 #include <iostream>
 #include <SFML/Graphics.hpp> //sfml library for window display, design, speed (clock), etc
+#include <SFML/Audio.hpp>
 using namespace std;
 using namespace sf;
 bool gameOver; //when player loses or exits, game stops
 
+//creating sound variables for background music and eating sound
+SoundBuffer eatBuffer;
+Sound eatSound;
+Music music;
 //creating dimensions of map (20x20)
 const int width = 20;
 const int height = 20;
@@ -187,19 +192,35 @@ void Logic()
         fruitX = rand() % width;
         fruitY = rand() % height;
         nTail++; //increase tail by 1 if fruit is eaten
+        eatSound.play();
     }
 }
 int main()
 {
     srand(static_cast<unsigned int>(time(0))); //making fruit spawn at different spots on playfield
     RenderWindow window(VideoMode(windowWidth, windowHeight), "Retro Snake - Final");
-    Setup(); //setup function stating that while it's NOT game over, run draw, input, and logic
+
+    if (!eatBuffer.loadFromFile("fruiteat.ogg")) {
+        cout << "could not load fruiteat.ogg" << endl;
+        exit(1);
+    }
+
+    eatSound.setBuffer(eatBuffer);
+
+    if (!music.openFromFile("jungle.ogg")) {
+        cout << "Failed to load jungle.ogg";
+        exit(2);
+    }
+    music.setLoop(true);
+    music.play();
+
+    Setup(); //setup function preparing game
 
     Clock clock; //clock timer for controlling snake speed movement
     float timer = 0;
     float delay = 0.15f; //snake speed
 
-    while (window.isOpen() && !gameOver)
+    while (window.isOpen() && !gameOver) //stating that while window's open & it's NOT game over, run draw, input, and logic
     {
         Input(window);
         float time = clock.restart().asSeconds();
@@ -213,5 +234,5 @@ int main()
 
         Draw(window);
     }
-    return 0;
+    return 0; //successful execution done
 }
