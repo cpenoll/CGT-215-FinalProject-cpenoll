@@ -61,10 +61,9 @@ void Draw(RenderWindow& window) //specifying RenderWindow& window to pass into d
 
     //creating border for the playfield
     RectangleShape border(Vector2f(width * cell, height * cell));
-
     border.setPosition(offsetX, offsetY);
     border.setFillColor(Color::Transparent);
-    border.setOutlineThickness(4);
+    border.setOutlineThickness(6);
     border.setOutlineColor(Color(30, 50, 30));
     window.draw(border);
 
@@ -90,7 +89,16 @@ void Draw(RenderWindow& window) //specifying RenderWindow& window to pass into d
     window.draw(fruit);
 
     //score update
-    window.setTitle("Score: " + to_string(score));
+    Font font2;
+    font2.loadFromFile("retro.ttf");
+    Text scoreT;
+    scoreT.setFont(font2);
+    scoreT.setString("Score: " + to_string(score));
+    scoreT.setFillColor(Color::Black);
+    scoreT.setCharacterSize(30);
+    scoreT.setPosition(685, 550);
+    window.draw(scoreT);
+
     window.display();
 }
 
